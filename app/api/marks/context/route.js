@@ -1,28 +1,29 @@
 import { requireRole } from "@/lib/auth";
 import { requireActiveApiSession } from "@/lib/guard";
+import { listClassesByBranch } from "@/lib/repos/coreRepo";
 import {
 	getClassSheet,
+	getExamSubjectsForClass,
 	getExamsForClass,
 	getMarksSheet,
-	getTeacherClasses,
-	getTeacherSubjectInClass,
 } from "@/lib/repos/marksRepo";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/marks/context
- * The teacher marks flow's data hub. One route, four views:
- *   ?view=classes                        the teacher's classes (+ their subject)
- *   ?view=exams&classId=                 exams applying to that class
- *   ?view=sheet&examId=&classId=         the entry sheet for the teacher's OWN
- *                                        subject (resolved from the assignment
- *                                        table - the client never sends one)
- *   ?view=classsheet&examId=&classId=    READ-ONLY all-subjects matrix
- *                                        (teachers view all, enter only their own)
+ * The teacher marks flow's data hub. One route, five views:
+ *   ?view=classes                                  every class of the branch
+ *   ?view=exams&classId=                           exams applying to the class
+ *   ?view=subjects&examId=&classId=                the scheme subjects (picker)
+ *   ?view=sheet&examId=&classId=&subjectId=        the entry sheet
+ *   ?view=classsheet&examId=&classId=              read-only all-subjects matrix
  *
- * Every view re-verifies the teacher's assignment to the class server-side,
- * so a hand-crafted class id from a teacher who doesn't teach there gets 403.
+ * OWNER DECISION (2026-08-13, during feature 10 planning): marks entry has NO
+ * teacher-class-subject assignment lock - any teacher may enter marks for any
+ * class. The subject now arrives as a query parameter and is validated against
+ * the exam's scheme (an exam that doesn't cover that class+subject is a 404
+ * from the repo). The audit trail records who saved what; that is the control.
  */
 export async function GET(request) {
 	try {
@@ -33,7 +34,7 @@ export async function GET(request) {
 		const view = searchParams.get("view") || "classes";
 
 		if (view === "classes") {
-			const classes = await getTeacherClasses(user.profileId);
+			const classes = await listClassesByBranch(user.branchId);
 			return Response.json({ ok: true, data: { classes } });
 		}
 
@@ -42,15 +43,6 @@ export async function GET(request) {
 			return Response.json(
 				{ ok: false, error: "A valid classId is required" },
 				{ status: 400 }
-			);
-		}
-
-		// The gate for every class-scoped view: does this teacher teach here?
-		const subjectId = await getTeacherSubjectInClass(user.profileId, classId);
-		if (subjectId === null) {
-			return Response.json(
-				{ ok: false, error: "You are not assigned to this class" },
-				{ status: 403 }
 			);
 		}
 
@@ -67,16 +59,29 @@ export async function GET(request) {
 			);
 		}
 
-		if (view === "sheet") {
-			// The subject comes from the assignment, not the query string - this
-			// is what makes "a teacher can only enter their own subject" physical.
-			const sheet = await getMarksSheet(examId, classId, subjectId);
-			return Response.json({ ok: true, data: { subjectId, ...sheet } });
+		if (view === "subjects") {
+			const subjects = await getExamSubjectsForClass(examId, classId);
+			return Response.json({ ok: true, data: { subjects } });
 		}
 
 		if (view === "classsheet") {
 			const students = await getClassSheet(examId, classId);
 			return Response.json({ ok: true, data: { students } });
+		}
+
+		if (view === "sheet") {
+			const subjectId = Number(searchParams.get("subjectId"));
+			if (!Number.isInteger(subjectId) || subjectId <= 0) {
+				return Response.json(
+					{ ok: false, error: "A valid subjectId is required" },
+					{ status: 400 }
+				);
+			}
+			// The repo 404s when the exam's scheme does not cover this
+			// class+subject - the applicability wall stays; the assignment lock
+			// is gone (owner decision, see the header).
+			const sheet = await getMarksSheet(examId, classId, subjectId);
+			return Response.json({ ok: true, data: { subjectId, ...sheet } });
 		}
 
 		return Response.json({ ok: false, error: "Unknown view" }, { status: 400 });

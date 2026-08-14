@@ -22,6 +22,7 @@ import { formatScore, scoreError } from "@/lib/marksConstants";
 export default function MarksEntryTable({
 	examId,
 	classId,
+	subjectId,
 	examName,
 	className,
 	subjectName,
@@ -30,7 +31,9 @@ export default function MarksEntryTable({
 	students,
 }) {
 	const router = useRouter();
-	const storageKey = `marks-draft-${examId}-${classId}`;
+	// The draft key includes the subject: a teacher may have half-entered
+	// sheets for two subjects of the same exam and class at once.
+	const storageKey = `marks-draft-${examId}-${classId}-${subjectId}`;
 
 	// rows: { [studentId]: { score: string, isAbsent: boolean } }
 	const [rows, setRows] = useState(() => {
@@ -152,7 +155,7 @@ export default function MarksEntryTable({
 			const response = await fetch("/api/marks/submit", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ examId, classId, rows: payloadRows }),
+				body: JSON.stringify({ examId, classId, subjectId, rows: payloadRows }),
 			});
 			const result = await response.json();
 			if (!response.ok || !result.ok) {

@@ -1,5 +1,13 @@
 # Feature 07 — Exams & Marks — Decisions
 
+> **⚠️ AMENDMENT (2026-08-14, during Feature 10 planning):** the owner
+> REVOKED the teacher subject lock (section 3, "Read-all, write-own").
+> Rule now: **any teacher may enter marks for any class and any subject in
+> the exam's scheme.** The assignment 403s are gone; the per-student audit
+> trail (section 4) is the control. The full revocation record lives in
+> `context/features/10-timetable/10-0-decisions.md` section 2. Everything
+> else in this document still stands.
+
 Status: **DONE — fully tested 2026-08-13** (build clean, all flows verified live).
 Branch: built on `small-turn`. Read this before touching marks, exams, the
 `marks`/`exam_subjects`/`exams` tables, or any `/marks/*` route.
@@ -49,10 +57,10 @@ Verified live both directions.
 
 - Teacher flow: class → exam → grid. The subject is resolved from the
   assignment table on the server; the client never sends a subject id.
-- **Read-all, write-own**: teachers view every subject of a class they teach
-  (read-only "Class overview" under the grid), but `submit` verifies
-  `(teacher, class, subject)` against `teacher_class_assignments` and 403s
-  otherwise. Hiding UI controls is never the boundary; the route is.
+- ~~**Read-all, write-own**~~ **REVOKED 2026-08-14 (owner, see the banner
+  above):** teachers may now enter marks for ANY class and ANY subject in the
+  exam's scheme; there is no assignment check. The class overview (teachers
+  view every subject) still exists and is unchanged.
 - Scores: 0 ≤ score ≤ max_marks, ≤ 2 decimals — validated in the browser
   (shared `scoreError` from `lib/marksConstants.js`) and re-validated inside
   the repo transaction.

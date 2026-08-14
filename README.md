@@ -46,6 +46,8 @@ Per-feature docs, in `context/features/<NN-name>/`:
 | features/06-leaves/06-2-deep-dive.md | the long reference: per-file internals, journeys, test guide |
 | features/07-marks/07-0-decisions.md | marks decisions (absent model, GPA, exam safety, recharts record) |
 | features/07-marks/07-1-deep-dive.md | every marks file, journeys, and how to verify |
+| features/10-timetable/10-0-decisions.md | timetable decisions + the marks subject-lock revocation record |
+| features/10-timetable/10-1-deep-dive.md | every timetable file, journeys, and how to verify |
 
 ## Status
 

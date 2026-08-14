@@ -56,6 +56,14 @@ export default async function ParentHomePage() {
         <span className="label-micro text-muted">OPEN -&gt;</span>
       </Link>
 
+      <Link href="/timetable/parent" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">TIMETABLE</span>
+          <span className="mt-1 block text-sm">Your child's class schedule</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
       <div className="mt-8">
         <LogoutButton />
       </div>

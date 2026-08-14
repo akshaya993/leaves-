@@ -2,22 +2,20 @@ import { requireRole } from "@/lib/auth";
 import { requireActiveApiSession } from "@/lib/guard";
 import { createNotification } from "@/lib/notify";
 import { findAudienceProfileIds } from "@/lib/repos/notificationRepo";
-import {
-	getMarksNotifyContext,
-	getTeacherSubjectInClass,
-	upsertMarks,
-} from "@/lib/repos/marksRepo";
+import { getMarksNotifyContext, upsertMarks } from "@/lib/repos/marksRepo";
 
 export const dynamic = "force-dynamic";
 
 /**
  * POST /api/marks/submit
- * Body: { examId, classId, rows: [{ studentId, score|null, isAbsent }] }
+ * Body: { examId, classId, subjectId, rows: [{ studentId, score|null, isAbsent }] }
  *
- * The teacher saves one subject's sheet. The subject is resolved from the
- * teacher_class_assignments table - never from the request - so a teacher
- * physically cannot submit for a subject they do not teach (decision: read
- * all, write own; enforced here, not just hidden in the UI).
+ * The teacher saves one subject's sheet. OWNER DECISION (2026-08-13): there is
+ * NO teacher-class-subject lock - any teacher may save any subject of any
+ * class. What the server still enforces: the subject must belong to the exam's
+ * scheme for that class (the repo 404s otherwise), every score must be 0..max,
+ * and every student must really be in the class. The audit trail records who
+ * saved what - that, not a write-lock, is the control.
  *
  * Row rules (locked with the owner):
  *   - isAbsent=true            -> stored as score 0 with the absent flag
@@ -46,19 +44,11 @@ export async function POST(request) {
 
 		const examId = Number(body.examId);
 		const classId = Number(body.classId);
-		if (!Number.isInteger(examId) || examId <= 0 || !Number.isInteger(classId) || classId <= 0) {
+		const subjectId = Number(body.subjectId);
+		if (!Number.isInteger(examId) || examId <= 0 || !Number.isInteger(classId) || classId <= 0 || !Number.isInteger(subjectId) || subjectId <= 0) {
 			return Response.json(
-				{ ok: false, error: "A valid examId and classId are required" },
+				{ ok: false, error: "A valid examId, classId and subjectId are required" },
 				{ status: 400 }
-			);
-		}
-
-		// THE SUBJECT LOCK. Resolved from the assignment, not the request body.
-		const subjectId = await getTeacherSubjectInClass(user.profileId, classId);
-		if (subjectId === null) {
-			return Response.json(
-				{ ok: false, error: "You are not assigned to this class" },
-				{ status: 403 }
 			);
 		}
 

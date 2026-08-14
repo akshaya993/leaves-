@@ -60,6 +60,10 @@ const ROLE_PREFIXES = [
   { prefix: "/marks/teacher", roles: ["teacher"] },
   { prefix: "/marks/parent", roles: ["parent"] },
   { prefix: "/marks/admin", roles: ["admin"] },
+  // Feature 10 (timetable): admin builds, teachers and parents view.
+  { prefix: "/timetable/admin", roles: ["admin"] },
+  { prefix: "/timetable/teacher", roles: ["teacher"] },
+  { prefix: "/timetable/parent", roles: ["parent"] },
 ];
 
 function jsonUnauthorized(message, status) {

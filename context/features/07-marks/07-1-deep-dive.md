@@ -1,5 +1,13 @@
 # Feature 07 — Exams & Marks — Deep Dive (file-by-file, flow-by-flow)
 
+> **⚠️ AMENDMENT (2026-08-14):** the teacher subject lock described below was
+> REVOKED by the owner during Feature 10 planning. Current behaviour: any
+> teacher can enter marks for any class; the flow is class → exam → **subject
+> picker** → grid; the submit route takes `subjectId` (validated against the
+> exam's scheme, never against an assignment table). The audit trail (every
+> change, per student, previous → new) is the control. Passages about the old
+> lock below are kept for the record.
+
 The LONG reference, same shape as the leaves deep dive. One section per file:
 what it does in plain English, whether it serves **UI**, **logic** or
 **data**, exactly what it imports and why, exactly which files import it
@@ -42,9 +50,11 @@ DATA (PostgreSQL)
 
 1. No row → "Not updated yet" · `is_absent=true` → "Absent" (counts as 0) ·
    `is_absent=false` → the real score (0 is genuine).
-2. Teachers read all subjects of their classes, but write ONLY their assigned
-   subject — enforced by the server resolving the subject from
-   `teacher_class_assignments`, never from the request.
+2. Teachers read all subjects of every class; since 2026-08-14 they may also
+   WRITE any subject of any class (owner decision — the old assignment lock
+   was revoked). What the server still enforces: the subject must belong to
+   the exam's scheme for that class, scores must be in range, students must
+   belong to the class, and every change is audited per student.
 3. Every percentage, average and GPA is computed at read time. Nothing
    precomputed, nothing stored twice.
 4. Every change writes one audit row per student (previous → new), inside the
@@ -89,21 +99,20 @@ empty rows → GPA 0; absent rows arrive with score 0 and count as 0.
 **Imported by:** all seven `app/api/marks/*` routes, plus the marks pages
 (server components read through repos).
 
-**Teacher reads**
-- `getTeacherClasses(teacherId)` — the teacher's classes, each with the ONE
-  subject they teach there (assignment join).
+**Teacher reads** (REVOKED 2026-08-14: `getTeacherClasses`,
+`getTeacherSubjectInClass` and `teacherTeachesSubject` were removed when the
+owner revoked the assignment lock; the class list now comes from
+`coreRepo.listClassesByBranch` and the subject picker from
+`getExamSubjectsForClass`)
 - `getExamsForClass(branchId, classId)` — exams applying to the class (the
   exam_subjects link IS the applicability rule), newest first.
+- `getExamSubjectsForClass(examId, classId)` — the scheme subjects for the
+  picker (with max/pass and whether marks exist).
 - `getMarksSheet(examId, classId, subjectId)` — the entry grid's data:
   scheme (max/pass) + every active student LEFT JOINed to their mark, so
   "not entered" rows arrive as NULL and stay distinguishable.
 - `getClassSheet(examId, classId)` — the read-only all-subjects matrix (one
   JSON aggregation query; no per-student loops).
-- `getTeacherSubjectInClass(teacherId, classId)` — the subject lock: returns
-  the assigned subject id or null. Both the context route and the submit
-  route call this BEFORE doing anything.
-- `teacherTeachesSubject(...)` — the explicit triple check (kept for future
-  admin-side use).
 - `getMarksNotifyContext(examId, classId, subjectId)` — exam/class/subject
   names for the notification text in one round trip.
 
@@ -165,8 +174,8 @@ the session.
 
 | Route | Method + role | What it does |
 | --- | --- | --- |
-| `context/route.js` | GET — teacher | `view=classes` / `exams` / `sheet` / `classsheet`. Every class-scoped view re-verifies the teacher's assignment server-side (403 otherwise); the sheet resolves the subject from the assignment, never from the query string |
-| `submit/route.js` | POST — teacher | Validates rows (blank = skipped; absent flag; numeric scores), locks the subject from the assignment, runs the upsert+audit transaction, then notifies the class's parents (bell + phone) |
+| `context/route.js` | GET — teacher | `view=classes` (every class of the branch) / `exams` / `subjects` (the scheme picker) / `sheet` / `classsheet`. The subject arrives as a query parameter and is validated against the exam's scheme — the repo 404s a combination the scheme doesn't cover |
+| `submit/route.js` | POST — teacher | Validates rows (blank = skipped; absent flag; numeric scores) and the `subjectId` against the scheme, runs the upsert+audit transaction, then notifies the class's parents (bell + phone) |
 | `parent-summary/route.js` | GET — parent | `view=children`, or `?studentId=` overview, or `+examId` scorecard. Ownership checked per call; a mismatch is 403 |
 | `report-pdf/route.js` | GET — parent | Same ownership wall; streams a pdfkit report card (school header + logo, student line, subject table with Absent/Not-updated states, total, %, GPA) as a file download |
 | `admin-analytics/route.js` | GET — admin | `view=summary` / `class` / `failures` / `subjects`, all branch-scoped, all aggregated in SQL |

@@ -1,16 +1,17 @@
-// The teacher's marks screen: a three-step, URL-driven flow.
-//   /marks/teacher                      -> your classes (with your subject)
-//   /marks/teacher?classId=56           -> exams that apply to that class
-//   /marks/teacher?classId=56&examId=2  -> the entry grid + a read-only
-//                                          all-subjects overview
+// The teacher's marks screen: a four-step, URL-driven flow.
+//   /marks/teacher                                -> all classes
+//   /marks/teacher?classId=56                     -> exams covering that class
+//   /marks/teacher?classId=56&examId=2            -> subject picker (the scheme)
+//   /marks/teacher?classId=56&examId=2&subjectId=22 -> the entry grid +
+//                                                      read-only class overview
+//
+// OWNER DECISION (2026-08-13, feature 10 planning): marks entry has NO
+// teacher-class-subject lock - any teacher may enter marks for any class and
+// any subject in the exam's scheme. The audit trail records who saved what.
 //
 // URL-driven on purpose: the back button works, a step can be bookmarked, and
 // the lists render on the server (cheap phones). Only the entry grid is a
 // client component - it needs keystroke-level interactivity.
-//
-// The subject is resolved from teacher_class_assignments on the SERVER at
-// every step (never from the URL), so "read all subjects, write only your
-// own" is enforced by construction.
 
 import Link from "next/link";
 
@@ -18,12 +19,12 @@ import BackLink from "@/components/BackLink";
 import MarksEntryTable from "@/components/marks/MarksEntryTable";
 import { requireActiveSession } from "@/lib/guard";
 import { formatScore } from "@/lib/marksConstants";
+import { listClassesByBranch } from "@/lib/repos/coreRepo";
 import {
 	getClassSheet,
+	getExamSubjectsForClass,
 	getExamsForClass,
 	getMarksSheet,
-	getTeacherClasses,
-	getTeacherSubjectInClass,
 } from "@/lib/repos/marksRepo";
 
 export const metadata = { title: "Marks | Greenwood School" };
@@ -35,61 +36,49 @@ export default async function TeacherMarksPage({ searchParams }) {
 	const sp = await searchParams;
 	const classId = Number(sp?.classId);
 	const examId = Number(sp?.examId);
+	const subjectId = Number(sp?.subjectId);
 	const hasClass = Number.isInteger(classId) && classId > 0;
 	const hasExam = Number.isInteger(examId) && examId > 0;
+	const hasSubject = Number.isInteger(subjectId) && subjectId > 0;
 
-	// ---------- STEP 1: the teacher's classes ----------
+	const classes = await listClassesByBranch(session.branchId);
+
+	// ---------- STEP 1: every class of the branch ----------
 	if (!hasClass) {
-		const classes = await getTeacherClasses(session.profileId);
 		return (
 			<div className="mx-auto w-full max-w-3xl px-4 py-8">
 				<BackLink href="/teacher" />
 				<p className="label-micro mt-2 text-muted">PORTAL / MARKS</p>
 				<h1 className="mt-3 text-3xl">Marks Entry</h1>
 				<p className="mt-1 text-sm text-muted">
-					Pick a class. Your subject for that class is locked in automatically.
+					Pick a class, then the exam, then the subject.
 				</p>
 
-				{classes.length === 0 ? (
-					<div className="card mt-8">
-						<p className="text-sm text-muted">
-							No class assignments yet. The office assigns subjects to teachers.
-						</p>
-					</div>
-				) : (
-					<div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-						{classes.map((row) => (
-							<Link
-								key={row.classId}
-								href={`/marks/teacher?classId=${row.classId}`}
-								className="card flex items-center justify-between transition-colors duration-150 hover:bg-raised"
-							>
-								<span>
-									<span className="font-serif text-xl">
-										Class {row.classNumber} {row.section}
-									</span>
-									<span className="mt-1 block text-xs text-muted">
-										{row.subjectName}
-										{row.isClassTeacher ? " · class teacher" : ""}
-									</span>
-								</span>
-								<span className="label-micro text-muted">OPEN -&gt;</span>
-							</Link>
-						))}
-					</div>
-				)}
+				<div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+					{classes.map((row) => (
+						<Link
+							key={row.id}
+							href={`/marks/teacher?classId=${row.id}`}
+							className="card transition-colors duration-150 hover:bg-raised"
+						>
+							<span className="font-serif text-xl">
+								{row.class_number} {row.section}
+							</span>
+							<span className="label-micro mt-1 block text-muted">OPEN -&gt;</span>
+						</Link>
+					))}
+				</div>
 			</div>
 		);
 	}
 
-	// Every class-scoped step verifies the assignment on the server.
-	const subjectId = await getTeacherSubjectInClass(session.profileId, classId);
-	if (subjectId === null) {
+	const thisClass = classes.find((row) => Number(row.id) === classId);
+	if (!thisClass) {
 		return (
 			<div className="mx-auto w-full max-w-3xl px-4 py-8">
 				<BackLink href="/marks/teacher" />
 				<div className="card mt-8">
-					<p className="text-sm">You are not assigned to this class.</p>
+					<p className="text-sm">That class does not exist in this branch.</p>
 				</div>
 			</div>
 		);
@@ -97,11 +86,13 @@ export default async function TeacherMarksPage({ searchParams }) {
 
 	// ---------- STEP 2: exams that apply to the class ----------
 	if (!hasExam) {
-		const exams = await getExamsForClass(session.branchId, classId);
+		const exams = await getExamsForClass(thisClass.branch_id, classId);
 		return (
 			<div className="mx-auto w-full max-w-3xl px-4 py-8">
 				<BackLink href="/marks/teacher" />
-				<p className="label-micro mt-2 text-muted">PORTAL / MARKS</p>
+				<p className="label-micro mt-2 text-muted">
+					PORTAL / MARKS / CLASS {thisClass.class_number} {thisClass.section}
+				</p>
 				<h1 className="mt-3 text-3xl">Choose exam</h1>
 				<p className="mt-1 text-sm text-muted">
 					Only exams that include this class appear here.
@@ -137,35 +128,80 @@ export default async function TeacherMarksPage({ searchParams }) {
 		);
 	}
 
-	// ---------- STEP 3: the entry grid + read-only class overview ----------
-	const [sheet, classSheet, classes] = await Promise.all([
-		getMarksSheet(examId, classId, subjectId),
-		getClassSheet(examId, classId),
-		getTeacherClasses(session.profileId),
-	]);
-	const thisClass = classes.find((row) => row.classId === classId);
-	const exams = await getExamsForClass(session.branchId, classId);
-	const thisExam = exams.find((exam) => exam.examId === examId);
-	if (!thisExam) {
+	// ---------- STEP 3: the subject picker (the exam's scheme) ----------
+	if (!hasSubject) {
+		const subjects = await getExamSubjectsForClass(examId, classId);
 		return (
 			<div className="mx-auto w-full max-w-3xl px-4 py-8">
 				<BackLink href={`/marks/teacher?classId=${classId}`} />
+				<p className="label-micro mt-2 text-muted">
+					PORTAL / MARKS / CLASS {thisClass.class_number} {thisClass.section}
+				</p>
+				<h1 className="mt-3 text-3xl">Choose subject</h1>
+				<p className="mt-1 text-sm text-muted">
+					Every save is recorded against your account in the audit trail.
+				</p>
+
+				{subjects.length === 0 ? (
+					<div className="card mt-8">
+						<p className="text-sm text-muted">
+							That exam does not apply to this class.
+						</p>
+					</div>
+				) : (
+					<div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+						{subjects.map((subject) => (
+							<Link
+								key={subject.subjectId}
+								href={`/marks/teacher?classId=${classId}&examId=${examId}&subjectId=${subject.subjectId}`}
+								className="card flex items-center justify-between transition-colors duration-150 hover:bg-raised"
+							>
+								<span>
+									<span className="font-serif text-xl">{subject.subjectName}</span>
+									<span className="mt-1 block text-xs text-muted">
+										out of {formatScore(subject.maxMarks)} · pass {formatScore(subject.passMarks)}
+										{subject.hasMarks ? " · marks entered" : ""}
+									</span>
+								</span>
+								<span className="label-micro text-muted">OPEN -&gt;</span>
+							</Link>
+						))}
+					</div>
+				)}
+			</div>
+		);
+	}
+
+	// ---------- STEP 4: the entry grid + read-only class overview ----------
+	const subjects = await getExamSubjectsForClass(examId, classId);
+	const thisSubject = subjects.find((row) => row.subjectId === subjectId);
+	if (!thisSubject) {
+		return (
+			<div className="mx-auto w-full max-w-3xl px-4 py-8">
+				<BackLink href={`/marks/teacher?classId=${classId}&examId=${examId}`} />
 				<div className="card mt-8">
-					<p className="text-sm">That exam does not apply to this class.</p>
+					<p className="text-sm">That subject is not in this exam's scheme for this class.</p>
 				</div>
 			</div>
 		);
 	}
 
+	const exams = await getExamsForClass(thisClass.branch_id, classId);
+	const thisExam = exams.find((exam) => exam.examId === examId);
+	const [sheet, classSheet] = await Promise.all([
+		getMarksSheet(examId, classId, subjectId),
+		getClassSheet(examId, classId),
+	]);
+
 	return (
 		<div className="mx-auto w-full max-w-3xl px-4 py-8">
-			<BackLink href={`/marks/teacher?classId=${classId}`} />
+			<BackLink href={`/marks/teacher?classId=${classId}&examId=${examId}`} />
 			<p className="label-micro mt-2 text-muted">
-				PORTAL / MARKS / CLASS {thisClass ? `${thisClass.classNumber} ${thisClass.section}` : ""}
+				PORTAL / MARKS / CLASS {thisClass.class_number} {thisClass.section}
 			</p>
-			<h1 className="mt-3 text-3xl">{thisExam.examName}</h1>
+			<h1 className="mt-3 text-3xl">{thisExam?.examName}</h1>
 			<p className="mt-1 text-sm text-muted">
-				You are entering <span className="text-body">{thisClass?.subjectName}</span>.
+				You are entering <span className="text-body">{thisSubject.subjectName}</span>.
 				Blank rows stay "not entered" - they are never saved as zero or absent.
 			</p>
 
@@ -173,17 +209,18 @@ export default async function TeacherMarksPage({ searchParams }) {
 				<MarksEntryTable
 					examId={examId}
 					classId={classId}
-					examName={thisExam.examName}
-					className={thisClass ? `Class ${thisClass.classNumber} ${thisClass.section}` : ""}
-					subjectName={thisClass?.subjectName ?? ""}
+					subjectId={subjectId}
+					examName={thisExam?.examName ?? ""}
+					className={`Class ${thisClass.class_number} ${thisClass.section}`}
+					subjectName={thisSubject.subjectName}
 					maxMarks={sheet.maxMarks}
 					passMarks={sheet.passMarks}
 					students={sheet.students}
 				/>
 			</div>
 
-			{/* Read-only full-class view (decision: teachers view every subject,
-			    enter only their own). A native <details> element - zero client JS. */}
+			{/* Read-only full-class view - any teacher may view every subject.
+			    A native <details> element - zero client JS. */}
 			<details className="card mt-6">
 				<summary className="min-h-11 cursor-pointer text-sm">
 					Class overview - all subjects (read-only)

@@ -6,7 +6,7 @@
 - Local:         http://localhost:3000
 - Network:       http://192.168.190.1:3000
 - Environments: .env.local
-✓ Ready in 1824ms
+✓ Ready in 1881ms
 ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
  We detected multiple lockfiles and selected the directory of C:\Users\bhara\package-lock.json as the root directory.
  To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
@@ -15,12 +15,10 @@
    * C:\Users\bhara\OneDrive\Desktop\open-code-(leave)\projects\school-app\package-lock.json
 
 
-○ Compiling /api/health ...
- GET /api/health 200 in 68ms (next.js: 15ms, proxy.ts: 16ms, application-code: 36ms)
- GET /leaves/teacher 200 in 7.8s (next.js: 6.4s, proxy.ts: 72ms, application-code: 1346ms)
- POST /api/notifications/subscribe 200 in 1047ms (next.js: 984ms, proxy.ts: 17ms, application-code: 46ms)
- POST /api/auth/login 200 in 854ms (next.js: 592ms, proxy.ts: 13ms, application-code: 248ms)
- GET /api/leaves/my 200 in 643ms (next.js: 580ms, proxy.ts: 13ms, application-code: 50ms)
- GET /api/marks/context?view=sheet&examId=2&classId=56 200 in 591ms (next.js: 531ms, proxy.ts: 12ms, application-code: 48ms)
- GET /marks/teacher?classId=56&examId=2 200 in 1596ms (next.js: 900ms, proxy.ts: 11ms, application-code: 685ms)
+ GET /api/health 200 in 101ms (next.js: 21ms, proxy.ts: 21ms, application-code: 60ms)
+ GET /api/health 200 in 220ms (next.js: 25ms, proxy.ts: 31ms, application-code: 165ms)
+ POST /api/auth/login 200 in 1535ms (next.js: 1006ms, proxy.ts: 28ms, application-code: 501ms)
+○ Compiling /timetable/admin ...
+ GET /timetable/admin 200 in 9.6s (next.js: 7.7s, proxy.ts: 38ms, application-code: 1855ms)
+ GET /admin 200 in 1888ms (next.js: 1476ms, proxy.ts: 24ms, application-code: 388ms)
 [?25h
