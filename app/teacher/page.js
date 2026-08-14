@@ -17,6 +17,7 @@
 
 import { requireActiveSession } from "@/lib/guard";
 import LogoutButton from "@/components/auth/LogoutButton";
+import Link from "next/link";
 
 export const metadata = { title: "Teacher | Greenwood School" };
 
@@ -43,6 +44,22 @@ export default async function TeacherHomePage() {
           built. To send a notification, use the + in the top bar.
         </p>
       </div>
+
+      <Link href="/leaves/teacher" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">LEAVES</span>
+          <span className="mt-1 block text-sm">My leave balance, apply, and history</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
+      <Link href="/marks/teacher" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">MARKS</span>
+          <span className="mt-1 block text-sm">Enter and review marks for your classes</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
 
       <div className="mt-8">
         <LogoutButton />

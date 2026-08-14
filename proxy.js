@@ -50,6 +50,16 @@ const ROLE_PREFIXES = [
   { prefix: "/teacher", roles: ["teacher"] },
   { prefix: "/parent", roles: ["parent"] },
   { prefix: "/bus", roles: ["bus"] },
+  // Feature 06 (leaves): each role manages leave on its own URL, and no role
+  // may ever open another role's page (the strict isolation rule).
+  { prefix: "/leaves/teacher", roles: ["teacher"] },
+  { prefix: "/leaves/bus", roles: ["bus"] },
+  { prefix: "/leaves/admin", roles: ["admin"] },
+  // Feature 07 (marks): teachers enter, parents view, admin analyses. Bus
+  // staff have no marks functionality by design.
+  { prefix: "/marks/teacher", roles: ["teacher"] },
+  { prefix: "/marks/parent", roles: ["parent"] },
+  { prefix: "/marks/admin", roles: ["admin"] },
 ];
 
 function jsonUnauthorized(message, status) {

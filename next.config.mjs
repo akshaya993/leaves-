@@ -48,6 +48,12 @@ if (process.env.NODE_ENV === "production") {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // pdfkit reads its built-in font metric files (.afm) from disk at runtime.
+  // Bundling it makes those files vanish and every PDF 500s with ENOENT.
+  // Keeping it external means it is require()d straight from node_modules,
+  // fonts intact. Restart the dev server after touching this - see the header.
+  serverExternalPackages: ["pdfkit"],
+
   async headers() {
     return [
       {

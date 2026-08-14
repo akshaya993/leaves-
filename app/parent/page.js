@@ -20,6 +20,7 @@
 
 import { requireActiveSession } from "@/lib/guard";
 import LogoutButton from "@/components/auth/LogoutButton";
+import Link from "next/link";
 
 export const metadata = { title: "Parent | Greenwood School" };
 
@@ -46,6 +47,14 @@ export default async function ParentHomePage() {
           built.
         </p>
       </div>
+
+      <Link href="/marks/parent" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">MARKS</span>
+          <span className="mt-1 block text-sm">Exam results, scorecards and report cards</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
 
       <div className="mt-8">
         <LogoutButton />

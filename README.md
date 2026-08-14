@@ -41,6 +41,11 @@ Per-feature docs, in `context/features/<NN-name>/`:
 | features/13-auth/13-1-otp-and-auth-spec.md | OTP, email, SMS, TRAI DLT and cost reference |
 | features/13-auth/13-2-feature-13-reference.md | every auth file, how they connect |
 | features/01-attendance/01-0-explanation.md | feature 01 Prompt 0 walkthrough |
+| features/06-leaves/06-0-decisions.md | leaves decisions - READ BEFORE TOUCHING LEAVES |
+| features/06-leaves/06-1-file-guide.md | every leaves file, what it does and imports |
+| features/06-leaves/06-2-deep-dive.md | the long reference: per-file internals, journeys, test guide |
+| features/07-marks/07-0-decisions.md | marks decisions (absent model, GPA, exam safety, recharts record) |
+| features/07-marks/07-1-deep-dive.md | every marks file, journeys, and how to verify |
 
 ## Status
 

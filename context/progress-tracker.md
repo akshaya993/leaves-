@@ -41,11 +41,11 @@ buses 9000000021/22. All fake - replace before production.
 | 01 | Attendance (rest) | not started | |
 | 04 | Fees | not started | import lib/audit.js, do not create it |
 | 05 | Groups/chat | not started | |
-| 07 | Marks | not started | |
+| 07 | Marks | DONE (tested 2026-08-13) | Migration 005 (marks.is_absent). Teacher entry grid (subject lock, localStorage drafts), parent scorecards + PDF (pdfkit; needs serverExternalPackages in next.config), admin analytics + exam create/edit (never deletable). Per-student audit (marks.save), parent push on every save (source 'exams', priority important). GPA = continuous 10-point (absent=0). Docs: context/features/07-marks/ (07-0-decisions, 07-1-deep-dive). Ask-AI placeholder waits for feature 03 |
 | 10 | Timetable | not started | |
 | 02 | Bus tracking + busAlarmWorker | not started | owes feature 13: bus role caging + post-login redirect target |
 | 03 | Complaints & feedback + lib/ai.js | not started | two features in one file - split across two sessions |
-| 06 | Leaves | not started | |
+| 06 | Leaves | DONE (tested 2026-08-13) | Migration 004 (casual/earned buckets, half days, 'cancelled', bus/admin accounts). Defaults 12+8. Sundays excluded, no calendar coupling. Deduct-on-apply, refund on reject/cancel. Notify on every event, priority 'important' so phones buzz (owner decision). Docs: context/features/06-leaves/ (06-0-decisions, 06-1-file-guide, 06-2-deep-dive) |
 | 08 | Admissions | not started | |
 | 12 | Posts | not started | BLOCKED until next@16.3.0 upgrade (sharp) |
 | 14 | Promotions & year-end (rest) + feeReminders worker | not started | creates db/migrations/001_v1_1.sql |

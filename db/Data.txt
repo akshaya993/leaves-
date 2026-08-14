@@ -14,6 +14,30 @@
 
 
 
+A1) no need to rebuild any schema , as we are already having all of the required tables then lets not create any thing new , unless it is defenetly required 
+A2)it is required and if we dont have that already lets go ahed and create and code , and do we need to create a folder names post for it llike we are alredy having folder there we cannot code this ? if we can code then lets do that , see the project contains structure but if it is not needed then you can say me  like i will then approve , so basically lets create if we defnetly need or else lets create that file as if we have done for the before features , as i am a non techie please explain me clearly 
+
+B1) lets ignore school calander for now , and sunday should be blacked out and rest of the days should be available ( inclusive ) if monday to friday then monday and friday should be considered 
+and if friday to monday then sunday should not be considered and ignore about school calander , if there is a holoday on saturday then teacher apply saperately like select friday leave once and then monday leave once , lets not make things hard by defining relation between school calander 
+B2)all the users should have optioon to apply leave , except parent or studnet account , like bus driver , teacher both should havev option to apply leaves so the default leaves should be like 20 per year
+B3)yes i agree , if conflict happens then some text should be displayed like check the dates are overlapping or there might be an existing request 
+B4)ok , no back dates should be shown , must show form ist and later 
+B5)for history , i will decide it later , how to delete history and how to forward the remaining leaves , so for that lets document all the work done on this feature with clearly mentioning what each file does and what does it improt and how does it work so based on that i will code it in future 
+B6) assigning leaves should add  with the existing leaves not a reset , there should be again some logic here , there should be 2 saperate leaves 1 is causual leaevs and others are earned leaves , so when admin adds the leaves it should be based on what does he add , so earned leaves can be forwared to other year , but causual leaves will be gon for the year when admin clicks on the reset button , ex:if admin reset all the account leave request he should have a buttonn for it , so causual leaves should become 0 and earnned leaves should remain , and when he adds leaves for all of the accounts then he should see what should be added like adding leaves should have 2 options one for causual and other are earned leaves 
+B7)Teacher can cancle the leave but only before the approval from admin . 
+if the date of canceling should only be before the (date of leave ) ex: if leave is applied for aug 20th , then till aug 19th teacher can cancle only if it is not approved 
+B8) good idea we need half day leaves , so balance leaves can be in 5.5 6.5 7.0 etcc 
+annd half day leaves can be selected during applying leaves , full dayleaves and half day leaves two options , if half day then first half leave? or second half leave ? like that .
+B9)admin can filder them using calander days , ex when cliiked on filter thhe start date of the filter and end date fo the filter should be there , so that he can adjust accourding to his requirements as he wants 
+C1) both admin and techer should get notification when leaves are applyed ,
+and when approved and rejected , like each user should be notified in this feature
+C2)see there should information like histroy of leaves , when admin checks he shold be able to see who has applied and when , and each user shhould be able to see leave history this is what i want , and the status approved or reected shhould be there
+C3)as of now we can skip like no need to link attendnance and leaves now , but lets create a doc for it to use in future 
+C4)It should gate it by role ofcource , because each role should have diffrent ui annd optreations , so , i think we need to add code below the each account/admin /teacger etcc 
+and also they should be routed accourding to the role , only the account user can do changes and can access , admin , teacher , bus or parent should not be able to access any other accounts for anything this is strict rule 
+C5)you can use the existing files annd if needer you can create new files for writing login for leaves and ui as well no issues  but rememebr you need to document everything at the end
+D1)no mock data , only real data , if you want you can add the data to db for testing (only on this feature do not change or modify other features data , so no fake data
+and as you said build one bby one as you recomended dont be confused , create a todo yourself and excute one after the other 
 
 to-date Next.js code? ... No / Yes
 Creating a new Next.js app in C:\projects\school-app.

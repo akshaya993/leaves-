@@ -17,6 +17,7 @@
 
 import { requireActiveSession } from "@/lib/guard";
 import LogoutButton from "@/components/auth/LogoutButton";
+import Link from "next/link";
 
 export const metadata = { title: "Bus | Greenwood School" };
 
@@ -42,6 +43,14 @@ export default async function BusHomePage() {
           Nothing here yet. Bus tracking is built in Feature 02.
         </p>
       </div>
+
+      <Link href="/leaves/bus" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">LEAVES</span>
+          <span className="mt-1 block text-sm">My leave balance, apply, and history</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
 
       <div className="mt-8">
         <LogoutButton />
