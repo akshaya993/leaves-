@@ -50,9 +50,10 @@ if (process.env.NODE_ENV === "production") {
 const nextConfig = {
   // pdfkit reads its built-in font files (.afm) from disk at runtime. Bundling
   // it breaks those paths (the file lookup lands on a phantom C:\ROOT path and
-  // every PDF 500s). Declaring it external makes the route load the real
-  // package from node_modules, where the data files actually live.
-  serverExternalPackages: ["pdfkit"],
+  // every PDF 500s). sharp (feature 12) loads native binaries the same way.
+  // Declaring both external makes the app load the real packages from
+  // node_modules, where their data and binaries actually live.
+  serverExternalPackages: ["pdfkit", "sharp"],
 
   async headers() {
     return [

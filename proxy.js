@@ -87,6 +87,11 @@ const ROLE_PREFIXES = [
   // Feature 05 (groups/chat): one page for all three roles - membership rules
   // inside decide what each can see and do. Bus staff have no groups.
   { prefix: "/groups", roles: ["admin", "teacher", "parent"] },
+  // Feature 12 (posts): the feed is the school's shared board - every role
+  // reads it. Only admins manage posts. The specific gate comes FIRST (the
+  // .find() first-match rule - the same lesson as the bus gates).
+  { prefix: "/posts/admin", roles: ["admin"] },
+  { prefix: "/posts", roles: ["admin", "teacher", "parent", "bus"] },
 ];
 
 function jsonUnauthorized(message, status) {

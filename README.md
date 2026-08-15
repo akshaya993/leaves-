@@ -60,6 +60,9 @@ Per-feature docs, in `context/features/<NN-name>/`:
 | features/07-marks/07-1-deep-dive.md | every marks file, journeys, and how to verify |
 | features/10-timetable/10-0-decisions.md | timetable decisions + the marks subject-lock revocation record |
 | features/10-timetable/10-1-deep-dive.md | every timetable file, journeys, and how to verify |
+| features/12-posts/12-0-decisions.md | posts decisions (storage, sharp, comments, roles) |
+| features/12-posts/12-1-deep-dive.md | every posts file, journeys, and how to verify |
+| storage-guide.md | where images/files live and how to move storage (standalone) |
 
 (The older `context/01-0-explanation.md` at the context root is the feature 01
 Prompt 0 skeleton walkthrough - a different, earlier doc. Keep it.)

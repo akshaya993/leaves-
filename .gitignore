@@ -47,6 +47,10 @@ yarn-error.log*
 # /api/groups/file route; never committed.
 /uploads
 
+# Post images (feature 12) - resized WebP files on disk, served only through
+# the session-checked /api/posts/image route; never committed.
+/images-storage
+
 # OS / editor junk
 .DS_Store
 Thumbs.db
