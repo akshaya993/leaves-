@@ -52,25 +52,30 @@ export default function MarksEntryTable({
 	const [success, setSuccess] = useState("");
 
 	// After mount only: restore the on-device draft, if one exists.
+	// The zero-timeout defers the restore out of the effect's synchronous body -
+	// React's lint rules forbid calling setState directly inside an effect.
 	useEffect(() => {
-		try {
-			const raw = window.localStorage.getItem(storageKey);
-			if (!raw) return;
-			const draft = JSON.parse(raw);
-			setRows((current) => {
-				const merged = { ...current };
-				for (const student of students) {
-					const saved = draft[student.studentId];
-					if (saved && (saved.score !== "" || saved.isAbsent)) {
-						merged[student.studentId] = saved;
+		const timer = setTimeout(() => {
+			try {
+				const raw = window.localStorage.getItem(storageKey);
+				if (!raw) return;
+				const draft = JSON.parse(raw);
+				setRows((current) => {
+					const merged = { ...current };
+					for (const student of students) {
+						const saved = draft[student.studentId];
+						if (saved && (saved.score !== "" || saved.isAbsent)) {
+							merged[student.studentId] = saved;
+						}
 					}
-				}
-				return merged;
-			});
-			setDraftRestored(true);
-		} catch {
-			// A corrupt draft is thrown away, never trusted.
-		}
+					return merged;
+				});
+				setDraftRestored(true);
+			} catch {
+				// A corrupt draft is thrown away, never trusted.
+			}
+		}, 0);
+		return () => clearTimeout(timer);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [storageKey]);
 

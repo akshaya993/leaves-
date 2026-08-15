@@ -113,7 +113,7 @@ export default async function ParentExamPage({ params, searchParams }) {
 				Download report card (PDF)
 			</a>
 			<p className="mt-2 text-xs text-muted">
-				The file downloads to the device; the phone's own share sheet can send it
+				The file downloads to the device; the phone&apos;s own share sheet can send it
 				to WhatsApp or Drive from there.
 			</p>
 		</div>

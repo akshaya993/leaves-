@@ -15,9 +15,10 @@
 // the UI context doc - is NOT built yet. It is scheduled as its own feature after
 // Feature 09.
 
+import Link from "next/link";
+
 import { requireActiveSession } from "@/lib/guard";
 import LogoutButton from "@/components/auth/LogoutButton";
-import Link from "next/link";
 
 export const metadata = { title: "Teacher | Greenwood School" };
 
@@ -44,6 +45,15 @@ export default async function TeacherHomePage() {
           built. To send a notification, use the + in the top bar.
         </p>
       </div>
+
+      {/* Feature entry points - one row-card per built feature */}
+      <Link href="/attendance/teacher" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">ATTENDANCE</span>
+          <span className="mt-1 block text-sm">Mark today&apos;s attendance - tap to mark absent</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
 
       <Link href="/leaves/teacher" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
         <span>

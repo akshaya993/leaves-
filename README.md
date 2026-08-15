@@ -40,7 +40,15 @@ Per-feature docs, in `context/features/<NN-name>/`:
 | features/13-auth/13-0-decisions.md | auth decisions + build log - READ BEFORE TOUCHING AUTH |
 | features/13-auth/13-1-otp-and-auth-spec.md | OTP, email, SMS, TRAI DLT and cost reference |
 | features/13-auth/13-2-feature-13-reference.md | every auth file, how they connect |
-| features/01-attendance/01-0-explanation.md | feature 01 Prompt 0 walkthrough |
+| features/09-notifications/09-0-decisions.md | notifications decisions (bell, push, PWA) |
+| features/09-notifications/09-3-icon-checklist.md | PWA icon work (deferred until the final logo) |
+| features/01-attendance/01-0-decisions.md | attendance decisions (exception-only marking) |
+| features/01-attendance/01-1-files-explained.md | every attendance file, what it does |
+| features/03-complaints/03-0-decisions.md | complaints decisions (+ why feedback is deferred) |
+| features/03-complaints/03-1-files-explained.md | every complaints file, what it does |
+| features/03-complaints/03-2-feedback-future-spec.md | the feedback spec for a future session |
+| features/04-fees/04-0-decisions.md | fees decisions (money invariants, receipts) |
+| features/04-fees/04-1-files-explained.md | every fees file, what it does |
 | features/06-leaves/06-0-decisions.md | leaves decisions - READ BEFORE TOUCHING LEAVES |
 | features/06-leaves/06-1-file-guide.md | every leaves file, what it does and imports |
 | features/06-leaves/06-2-deep-dive.md | the long reference: per-file internals, journeys, test guide |
@@ -49,15 +57,19 @@ Per-feature docs, in `context/features/<NN-name>/`:
 | features/10-timetable/10-0-decisions.md | timetable decisions + the marks subject-lock revocation record |
 | features/10-timetable/10-1-deep-dive.md | every timetable file, journeys, and how to verify |
 
+(The older `context/01-0-explanation.md` at the context root is the feature 01
+Prompt 0 skeleton walkthrough - a different, earlier doc. Keep it.)
+
 ## Status
 
-Feature 13 (authentication) complete and tested. Next: 09 Notifications.
+**Merged 2026-08-14:** this repo now contains the features from BOTH parallel
+build sessions - see `context/merge-2026-08-14.md` for the merge record.
 
-**Open risk for feature 09:** `must_change_password` is enforced in
-`app/page.js`, not `proxy.js`, because the Edge runtime cannot reach
-PostgreSQL. It therefore guards only `/`. Before adding any new page, extract
-that check into `lib/guard.js` as `requireActiveSession()` and call it as the
-first line of every server page.
+Done and tested: 13 auth · 09 notifications+PWA · 01 attendance
+(`context/features/01-attendance/`) · 04 fees (`context/features/04-fees/`) ·
+03 complaints (`context/features/03-complaints/`; feedback deferred, specced) ·
+06 leaves · 07 marks · 10 timetable (`context/features/06-leaves/`,
+`07-marks/`, `10-timetable/`). Next up per the build order: 05 Groups.
 
 ## Conventions that will bite you
 

@@ -18,9 +18,10 @@
 // the UI context doc - is NOT built yet. It is scheduled as its own feature after
 // Feature 09.
 
+import Link from "next/link";
+
 import { requireActiveSession } from "@/lib/guard";
 import LogoutButton from "@/components/auth/LogoutButton";
-import Link from "next/link";
 
 export const metadata = { title: "Parent | Greenwood School" };
 
@@ -48,6 +49,31 @@ export default async function ParentHomePage() {
         </p>
       </div>
 
+      {/* Feature entry points - one row-card per built feature */}
+      <Link href="/attendance/parent" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">ATTENDANCE</span>
+          <span className="mt-1 block text-sm">Your child&apos;s attendance percentage and history</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
+      <Link href="/fees/parent" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">FEES</span>
+          <span className="mt-1 block text-sm">Outstanding balance, dues, and payment receipts</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
+      <Link href="/complaints/parent" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">COMPLAINTS</span>
+          <span className="mt-1 block text-sm">Raise a concern and track its answer</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
       <Link href="/marks/parent" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
         <span>
           <span className="label-micro text-muted">MARKS</span>
@@ -59,7 +85,7 @@ export default async function ParentHomePage() {
       <Link href="/timetable/parent" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
         <span>
           <span className="label-micro text-muted">TIMETABLE</span>
-          <span className="mt-1 block text-sm">Your child's class schedule</span>
+          <span className="mt-1 block text-sm">Your child&apos;s class schedule</span>
         </span>
         <span className="label-micro text-muted">OPEN -&gt;</span>
       </Link>

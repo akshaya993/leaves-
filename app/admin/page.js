@@ -18,9 +18,10 @@
 // the UI context doc - is NOT built yet. It is scheduled as its own feature after
 // Feature 09. Until then this is a plain centred column.
 
+import Link from "next/link";
+
 import { requireActiveSession } from "@/lib/guard";
 import LogoutButton from "@/components/auth/LogoutButton";
-import Link from "next/link";
 
 export const metadata = { title: "Admin | Greenwood School" };
 
@@ -47,6 +48,31 @@ export default async function AdminHomePage() {
           built. To send a notification, use the + in the top bar.
         </p>
       </div>
+
+      {/* Feature entry points - one row-card per built feature */}
+      <Link href="/attendance/admin" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">ATTENDANCE</span>
+          <span className="mt-1 block text-sm">Today&apos;s school-wide attendance, class by class, with corrections</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
+      <Link href="/fees/admin" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">FEES</span>
+          <span className="mt-1 block text-sm">Collect payments, chase dues, print receipts</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
+      <Link href="/complaints/admin" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">COMPLAINTS</span>
+          <span className="mt-1 block text-sm">The parent complaint inbox - read, reply, resolve</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
 
       <Link href="/leaves/admin" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
         <span>

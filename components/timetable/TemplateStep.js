@@ -229,7 +229,7 @@ export default function TemplateStep({ templates, value, onApply }) {
 
 			{mode === "existing" && selectedTemplate ? (
 				<button type="button" onClick={handleUseExisting} className="cta">
-					Use "{selectedTemplate.name}"
+					Use &quot;{selectedTemplate.name}&quot;
 				</button>
 			) : null}
 

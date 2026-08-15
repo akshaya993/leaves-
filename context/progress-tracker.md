@@ -37,15 +37,15 @@ buses 9000000021/22. All fake - replace before production.
 | 01-P0 | Project skeleton (lib/db.js, auth stub, branches/classes APIs) | DONE | lib/db.js, lib/auth.js stub, app/api/branches, app/api/classes, app/api/health all present. branches/classes now require a session (proxy.js default-deny) |
 | 13 | Auth, OTP, proxy.js, real lib/auth.js | DONE (tested 2026-08-05) | Tasks 0-9C all tested. Login+lockout+audit, 100/30-day sliding sessions, session_epoch kill switch, proxy.js role gates, email OTP via nodemailer/Gmail, reset + forced change, password policy, 45s OTP cooldown.Docs: context/features/13-auth/ (13-0-decisions, 13-1-otp-and-auth-spec, 13-2-feature-13-reference) + context/00-MASTER-REFERENCE.md |
 | 14-P1 | lib/audit.js ONLY (needed by 04) | DONE - built during feature 13 | auth needs it for auth.admin_login / auth.lockout. Features 01/04/07/08/11/12/14 must IMPORT it, never recreate. Feature 14 must SKIP its Prompt 1 |
-| 09 | Notifications + lib/notify.js + PWA files | not started | START WITH the lib/guard.js extraction - see OPEN RISK below |
-| 01 | Attendance (rest) | not started | |
-| 04 | Fees | not started | import lib/audit.js, do not create it |
+| 09 | Notifications + lib/notify.js + PWA files | DONE (tested 2026-08-11) | Tracker row was stale; feature 09 was completed and tested - see context/features/09-notifications/09-0-decisions.md for evidence. lib/guard.js extracted as planned (open risk below is RESOLVED) |
+| 01 | Attendance (rest) | DONE (tested 2026-08-13) | Role-first URLs (/teacher|/parent|/attendance/admin). Owner's working-day rule: a class+date submission row IS the working-day mark; school_calendar NOT used; Sunday/holiday submissions count. Absent-only toggle, 1 teacher edit, unlimited admin override (audited), parents alerted (bell+push, priority important). Staff tab deferred - see context/features/01-attendance/. Reuses guard/audit/notify. Test residue in dev DB: 2026-08-13 submissions for classes 49+50 |
+| 04 | Fees | DONE (tested 2026-08-13/14) | Role-first URLs (/fees/admin, /fees/parent). Money invariants live: FOR UPDATE lock, SQL-side overpay refusal, receipt+balance+audit in ONE transaction. All 4 categories drillable. Parent payment alerts (bell+push, important). Receipts are print-friendly pages (pdfkit path documented in context/features/04-fees/, not installed). Installments deferred to feature 14. Test residue: receipts #101015/#101016 on fee 897 |
 | 05 | Groups/chat | not started | |
-| 07 | Marks | DONE (tested 2026-08-13, REWORKED 2026-08-14) | Migration 005 (marks.is_absent). Parent scorecards + PDF (pdfkit; needs serverExternalPackages: ["pdfkit"] in next.config - already set). Per-student audit (marks.save), parent push on every save (source 'exams', priority important). GPA = continuous 10-point (absent=0). NOTE: the teacher subject lock was REVOKED by the owner on 2026-08-14 - any teacher can now enter marks for any class; flow is class -> exam -> subject picker -> grid; audit is the control. Docs: context/features/07-marks/ + revocation record in 10-timetable/10-0-decisions.md section 2 |
-| 10 | Timetable | DONE (tested 2026-08-14) | NO migration needed (schema already complete). @dnd-kit installed. 4-step admin wizard (class + all-teacher quotas -> named reusable templates, 20-limit 409 -> drag-drop grid -> strict publish: full grid + quota recount + cross-class teacher-conflict 409). Archive-and-replace history. Teacher/parent today-first views (shared TimetableView). Publish notifies parents + grid teachers (source 'timetable', priority important). Docs: context/features/10-timetable/ (10-0-decisions, 10-1-deep-dive) |
+| 06 | Leaves | DONE (tested 2026-08-13, merged 2026-08-14) | Built in the parallel leaves- session. Migration 004 (casual/earned buckets, half days, 'cancelled', bus/admin accounts). Defaults 12+8. Sundays excluded, no calendar coupling. Deduct-on-apply, refund on reject/cancel. Notify on every event, priority 'important'. Docs: context/features/06-leaves/ |
+| 07 | Marks | DONE (tested 2026-08-13, REWORKED 2026-08-14, merged 2026-08-14) | Built in the parallel leaves- session. Migration 005 (marks.is_absent). Parent scorecards + PDF. Per-student audit (marks.save), parent push on save (source 'exams', important). GPA = continuous 10-point. Teacher subject lock REVOKED by owner 2026-08-14 - any teacher, any class; audit is the control. Docs: context/features/07-marks/ + 10-timetable/10-0 section 2 |
+| 10 | Timetable | DONE (tested 2026-08-14, merged 2026-08-14) | Built in the parallel leaves- session. NO migration (schema complete). @dnd-kit installed. 4-step admin wizard, strict publish (full grid + quota + cross-class conflict 409), archive-and-replace history. Docs: context/features/10-timetable/ |
 | 02 | Bus tracking + busAlarmWorker | not started | owes feature 13: bus role caging + post-login redirect target |
-| 03 | Complaints & feedback + lib/ai.js | not started | two features in one file - split across two sessions |
-| 06 | Leaves | DONE (tested 2026-08-13) | Migration 004 (casual/earned buckets, half days, 'cancelled', bus/admin accounts). Defaults 12+8. Sundays excluded, no calendar coupling. Deduct-on-apply, refund on reject/cancel. Notify on every event, priority 'important' so phones buzz (owner decision). Docs: context/features/06-leaves/ (06-0-decisions, 06-1-file-guide, 06-2-deep-dive) |
+| 03 | Complaints & feedback + lib/ai.js | COMPLAINTS DONE (tested 2026-08-14); FEEDBACK deferred by owner | Complaints: parent submit + admin inbox (unread-first queue, flags, profile popover, reply, guarded resolve, AI copilot gracefully-off). Lifecycle locked: reply != resolved; resolve needs a reply; no reopen. Alerts both sides (bell+buzz, linkUrl deep-links). Feedback fully specced, not built - see context/features/03-complaints/03-2-feedback-future-spec.md. ALSO: pdfkit installed (owner-approved) + fee receipt PDF route added (next.config.mjs now needs serverExternalPackages:['pdfkit']). Test residue: complaint id 4 |
 | 08 | Admissions | not started | |
 | 12 | Posts | not started | BLOCKED until next@16.3.0 upgrade (sharp) |
 | 14 | Promotions & year-end (rest) + feeReminders worker | not started | creates db/migrations/001_v1_1.sql |
@@ -62,17 +62,56 @@ never here.
 
 ## Known issues / open risks
 
+**MERGED 2026-08-14:** the parallel `leaves-` session's features (06 leaves,
+07 marks, 10 timetable) are now IN this repo. The full merge record - what was
+identical, what came verbatim, what was hand-combined, the one naming conflict
+and its alias fix, and the test evidence - is `context/merge-2026-08-14.md`.
+Migrations 004/005 are applied to the dev DB (proven by the merged features'
+live tests). New packages: @dnd-kit/core + @dnd-kit/utilities.
+
+**EDGE-CASE BATTERY 2026-08-14 (post-merge):** 47 checks across all six
+features, 46 as-designed, 1 real bug found AND fixed (marks accepted 3-decimal
+scores server-side; the repo now calls the shared `scoreError()` - the browser
+and server can never disagree). Full record: `context/edge-case-battery-2026-08-14.md`.
+Lint 0 errors, build passes, health `{"ok":true,"students":400}`.
+
 All feature-13 decisions and reasoning:
 context/features/13-auth/13-0-decisions.md section 13.
 Do not duplicate them here.
 
-**OPEN RISK - feature 09 must fix this first.** `must_change_password` is
-enforced in `app/page.js`, not in `proxy.js`, because the Edge runtime cannot
-reach PostgreSQL. It therefore guards ONLY the `/` route. The moment a second
-page exists, a user with the flag set can navigate straight past the forced
-password change. Before adding any new page: extract that check into
-`lib/guard.js` as `requireActiveSession()` and call it as the first line of
-every server page.
+**2026-08-14 — STRUCTURE-ONLY REFACTOR (approved by owner):** features 01/03/04
+pages moved from role-first to FEATURE-FIRST URLs (`app/<feature>/<role>/`),
+matching the leaves/marks reference repo. 14 page files moved via `git mv`
+(history preserved). APIs (/api/<feature>/*), components, lib files, context
+docs, and the DB did NOT move. proxy.js gates both URL generations (role home
+pages + 09 broadcast stay role-first). Old URLs 404 by design (only affects
+pre-launch test notifications). All feature tests re-run and pass post-move.
+Rule going forward: new feature pages go feature-first.
+
+**RESOLVED 2026-08-14 — the three pre-existing lint errors are fixed:**
+app/forgot-password/page.js, components/ThemeToggle.js and
+components/notifications/BellMenu.js (features 13/09) each called setState
+synchronously inside a useEffect body, which the newer react-hooks rule
+`set-state-in-effect` rejects. All three now defer via a zero-timeout -
+identical behaviour, `npm run lint` is fully clean (0 errors, 0 warnings),
+build passes, and the affected flows (theme toggle, OTP countdown restore,
+bell badge poll) were re-verified live.
+
+**2026-08-14 — eslint.config.mjs hardened:** running `npx eslint <file>` from
+a SUBFOLDER (e.g. inside app/) printed "Pages directory cannot be found..." -
+a false alarm (the Next.js rule searches relative to the terminal's folder).
+The rule `@next/next/no-html-link-for-pages` is now pinned to this project's
+absolute app/ path (computed from the config file's own location), so linting
+behaves identically from any folder and any clone. Verified: exit 0, silent,
+from both root and app/.
+
+**RESOLVED:** the `must_change_password` / session_epoch open risk was fixed by
+feature 09 - `lib/guard.js` now owns `requireActiveSession()` /
+`requireActiveApiSession()` and every page and API route (including all of
+feature 01's) calls them.
+
+**New note from feature 01:** parent login `9810000001` no longer accepts
+Pass@123 (changed during earlier testing). Use `9810000002` for parent tests.
 
 **Carried forward from feature 13** (each blocked on a feature that does not
 exist yet):

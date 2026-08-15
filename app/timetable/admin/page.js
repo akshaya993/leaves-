@@ -30,9 +30,9 @@ export default async function AdminTimetablePage() {
 			<p className="label-micro mt-2 text-muted">PORTAL / TIMETABLE / ADMIN</p>
 			<h1 className="mt-3 text-3xl">Timetable Builder</h1>
 			<p className="mt-1 text-sm text-muted">
-				Build a class's week: pick the class, set each teacher's required
+				Build a class&apos;s week: pick the class, set each teacher&apos;s required
 				classes, choose or create a grid, then drag teachers into slots.
-				Publishing notifies the class's parents and every teacher on the grid,
+				Publishing notifies the class&apos;s parents and every teacher on the grid,
 				and archives the previous timetable.
 			</p>
 

@@ -6,7 +6,7 @@
 - Local:         http://localhost:3000
 - Network:       http://192.168.190.1:3000
 - Environments: .env.local
-✓ Ready in 1881ms
+✓ Ready in 1051ms
 ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
  We detected multiple lockfiles and selected the directory of C:\Users\bhara\package-lock.json as the root directory.
  To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
@@ -15,10 +15,3 @@
    * C:\Users\bhara\OneDrive\Desktop\open-code-(leave)\projects\school-app\package-lock.json
 
 
- GET /api/health 200 in 101ms (next.js: 21ms, proxy.ts: 21ms, application-code: 60ms)
- GET /api/health 200 in 220ms (next.js: 25ms, proxy.ts: 31ms, application-code: 165ms)
- POST /api/auth/login 200 in 1535ms (next.js: 1006ms, proxy.ts: 28ms, application-code: 501ms)
-○ Compiling /timetable/admin ...
- GET /timetable/admin 200 in 9.6s (next.js: 7.7s, proxy.ts: 38ms, application-code: 1855ms)
- GET /admin 200 in 1888ms (next.js: 1476ms, proxy.ts: 24ms, application-code: 388ms)
-[?25h

@@ -46,6 +46,15 @@ function GridCell({ day, period, teacher, onRemove, rejected, conflicted }) {
 		data: { type: "chip", fromCell: key, teacherId: teacher?.teacherId },
 		disabled: !teacher,
 	});
+	// Destructure once, up front: the react-hooks/refs lint rule reads the
+	// chip.xxx member accesses in JSX as ref access during render. Plain local
+	// constants carry the exact same values with no member access.
+	const {
+		setNodeRef: setChipNodeRef,
+		listeners: chipListeners,
+		attributes: chipAttributes,
+		isDragging: chipIsDragging,
+	} = chip;
 
 	return (
 		<div
@@ -62,10 +71,10 @@ function GridCell({ day, period, teacher, onRemove, rejected, conflicted }) {
 		>
 			{teacher ? (
 				<div
-					ref={chip.setNodeRef}
-					{...chip.listeners}
-					{...chip.attributes}
-					className={`flex h-full cursor-grab flex-col justify-between rounded-md bg-surface p-1.5 ${chip.isDragging ? "opacity-40" : ""}`}
+					ref={setChipNodeRef}
+					{...chipListeners}
+					{...chipAttributes}
+					className={`flex h-full cursor-grab flex-col justify-between rounded-md bg-surface p-1.5 ${chipIsDragging ? "opacity-40" : ""}`}
 					style={{ touchAction: "none" }}
 				>
 					<span className="font-medium leading-tight">{teacher.fullName}</span>

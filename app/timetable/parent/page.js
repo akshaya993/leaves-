@@ -48,7 +48,7 @@ export default async function ParentTimetablePage({ searchParams }) {
 			<p className="label-micro mt-2 text-muted">PORTAL / TIMETABLE</p>
 			<h1 className="mt-3 text-3xl">{selected.fullName}</h1>
 			<p className="mt-1 text-sm text-muted">
-				Class {selected.className} · this week's schedule
+				Class {selected.className} · this week&apos;s schedule
 			</p>
 
 			{children.length > 1 ? (

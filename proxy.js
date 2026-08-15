@@ -45,11 +45,24 @@ const PUBLIC_APIS = new Set([
 
 // Which roles may enter which URL prefix. Later features build these pages;
 // the rules are declared here now so nobody has to remember to add them.
+//
+// TWO GENERATIONS OF URL SHAPE LIVE HERE, both intentional:
+//   - ROLE-FIRST:  /admin, /teacher, /parent, /bus - the role home pages and
+//     feature 09's broadcast screens (kept for compatibility with 09).
+//   - FEATURE-FIRST: /<feature>/<role> - features 01 (attendance), 03
+//     (complaints), 04 (fees), 06 (leaves), 07 (marks), 10 (timetable).
 const ROLE_PREFIXES = [
   { prefix: "/admin", roles: ["admin"] },
   { prefix: "/teacher", roles: ["teacher"] },
   { prefix: "/parent", roles: ["parent"] },
   { prefix: "/bus", roles: ["bus"] },
+  { prefix: "/attendance/admin", roles: ["admin"] },
+  { prefix: "/attendance/teacher", roles: ["teacher"] },
+  { prefix: "/attendance/parent", roles: ["parent"] },
+  { prefix: "/fees/admin", roles: ["admin"] },
+  { prefix: "/fees/parent", roles: ["parent"] },
+  { prefix: "/complaints/admin", roles: ["admin"] },
+  { prefix: "/complaints/parent", roles: ["parent"] },
   // Feature 06 (leaves): each role manages leave on its own URL, and no role
   // may ever open another role's page (the strict isolation rule).
   { prefix: "/leaves/teacher", roles: ["teacher"] },

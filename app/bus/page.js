@@ -15,9 +15,10 @@
 // the UI context doc - is NOT built yet. It is scheduled as its own feature after
 // Feature 09.
 
+import Link from "next/link";
+
 import { requireActiveSession } from "@/lib/guard";
 import LogoutButton from "@/components/auth/LogoutButton";
-import Link from "next/link";
 
 export const metadata = { title: "Bus | Greenwood School" };
 
@@ -44,6 +45,7 @@ export default async function BusHomePage() {
         </p>
       </div>
 
+      {/* Feature 06 - Leaves entry point (bus staff apply for leave too) */}
       <Link href="/leaves/bus" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
         <span>
           <span className="label-micro text-muted">LEAVES</span>

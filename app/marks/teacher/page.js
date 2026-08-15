@@ -180,7 +180,7 @@ export default async function TeacherMarksPage({ searchParams }) {
 			<div className="mx-auto w-full max-w-3xl px-4 py-8">
 				<BackLink href={`/marks/teacher?classId=${classId}&examId=${examId}`} />
 				<div className="card mt-8">
-					<p className="text-sm">That subject is not in this exam's scheme for this class.</p>
+					<p className="text-sm">That subject is not in this exam&apos;s scheme for this class.</p>
 				</div>
 			</div>
 		);
@@ -202,7 +202,7 @@ export default async function TeacherMarksPage({ searchParams }) {
 			<h1 className="mt-3 text-3xl">{thisExam?.examName}</h1>
 			<p className="mt-1 text-sm text-muted">
 				You are entering <span className="text-body">{thisSubject.subjectName}</span>.
-				Blank rows stay "not entered" - they are never saved as zero or absent.
+				Blank rows stay &quot;not entered&quot; - they are never saved as zero or absent.
 			</p>
 
 			<div className="mt-6">
