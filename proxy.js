@@ -77,6 +77,9 @@ const ROLE_PREFIXES = [
   { prefix: "/timetable/admin", roles: ["admin"] },
   { prefix: "/timetable/teacher", roles: ["teacher"] },
   { prefix: "/timetable/parent", roles: ["parent"] },
+  // Feature 05 (groups/chat): one page for all three roles - membership rules
+  // inside decide what each can see and do. Bus staff have no groups.
+  { prefix: "/groups", roles: ["admin", "teacher", "parent"] },
 ];
 
 function jsonUnauthorized(message, status) {

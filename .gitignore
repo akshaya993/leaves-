@@ -43,6 +43,10 @@ yarn-error.log*
 # Uploaded files - live on disk, backed up separately, NEVER in git
 /public/uploads
 
+# Chat attachments (feature 05) - served only through the auth-checked
+# /api/groups/file route; never committed.
+/uploads
+
 # OS / editor junk
 .DS_Store
 Thumbs.db

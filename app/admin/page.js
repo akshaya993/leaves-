@@ -98,6 +98,14 @@ export default async function AdminHomePage() {
         <span className="label-micro text-muted">OPEN -&gt;</span>
       </Link>
 
+      <Link href="/groups" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">GROUPS</span>
+          <span className="mt-1 block text-sm">Chat rooms, notices, and member management</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
       <div className="mt-8">
         <LogoutButton />
       </div>

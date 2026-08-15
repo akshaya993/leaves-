@@ -50,6 +50,45 @@ export default function BroadcastComposer({ role }) {
 	const [error, setError] = useState("");
 	const [sentCount, setSentCount] = useState(null);
 
+	// ---- optional: pin this broadcast into groups (feature 05) ----
+	// A pin lives in the group's pinned strip for the chosen days, removable
+	// early by the creator or an admin. The checklist shows only groups the
+	// sender actually belongs to with posting rights (a pin IS a message).
+	const [pinEnabled, setPinEnabled] = useState(false);
+	const [pinDays, setPinDays] = useState("3");
+	const [pinGroupIds, setPinGroupIds] = useState([]);
+	const [pinGroups, setPinGroups] = useState([]);
+	const [pinResult, setPinResult] = useState(null);
+
+	// Load my pinnable groups once, only when the toggle is first switched on.
+	async function togglePinning() {
+		if (!pinEnabled && pinGroups.length === 0) {
+			try {
+				const response = await fetch("/api/groups");
+				const json = await response.json();
+				if (json.ok) {
+					setPinGroups(
+						json.data.groups.filter(
+							(group) => ["class", "staff"].includes(group.type) && group.canMessage
+						)
+					);
+				}
+			} catch {
+				// The checklist simply stays empty; pinning stays off.
+			}
+		}
+		setPinEnabled((current) => !current);
+		setPinGroupIds([]);
+	}
+
+	function togglePinGroup(groupId) {
+		setPinGroupIds((previous) =>
+			previous.includes(groupId)
+				? previous.filter((value) => value !== groupId)
+				: [...previous, groupId]
+		);
+	}
+
 	// Load the class list once. Reuses the EXISTING /api/classes route from
 	// Feature 13, which already allows both admin and teacher and already
 	// scopes to the caller's own branch. No new endpoint needed.
@@ -95,12 +134,20 @@ export default function BroadcastComposer({ role }) {
 	}, [classes]);
 
 	const needsClasses = audience === "classes";
+	const pinDaysNumber = Number(pinDays);
+	const pinValid =
+		!pinEnabled ||
+		(pinGroupIds.length > 0 &&
+			Number.isInteger(pinDaysNumber) &&
+			pinDaysNumber >= 1 &&
+			pinDaysNumber <= 30);
 	const canSubmit =
 		title.trim().length > 0 &&
 		body.trim().length > 0 &&
 		title.length <= TITLE_MAX &&
 		body.length <= BODY_MAX &&
 		(!needsClasses || classIds.length > 0) &&
+		pinValid &&
 		!sending;
 
 	function toggleClass(id) {
@@ -169,6 +216,13 @@ export default function BroadcastComposer({ role }) {
 					audience,
 					classIds,
 					classAudience,
+					// Deep link: when the broadcast is also pinned into groups, the
+					// notification opens the FIRST pinned group on tap (owner's rule:
+					// a notification must open the group it came from).
+					linkUrl:
+						pinEnabled && pinGroupIds.length > 0
+							? `/groups?g=${pinGroupIds[0]}`
+							: null,
 				}),
 			});
 			const json = await response.json();
@@ -179,13 +233,44 @@ export default function BroadcastComposer({ role }) {
 				return;
 			}
 
+			// The broadcast landed. Now pin into the chosen groups (the pin
+			// content is the same title + message). A pin failure never undoes
+			// or blocks the notification - it is reported on the success card.
+			let pinnedCount = 0;
+			let pinFailed = 0;
+			if (pinEnabled && pinGroupIds.length > 0) {
+				const pinContent = `${title.trim()}\n\n${body.trim()}`;
+				for (const groupId of pinGroupIds) {
+					try {
+						const pinResponse = await fetch(`/api/groups/${groupId}/pin`, {
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify({ content: pinContent, days: Number(pinDays) }),
+						});
+						const pinJson = await pinResponse.json();
+						if (pinResponse.ok && pinJson.ok) pinnedCount += 1;
+						else pinFailed += 1;
+					} catch {
+						pinFailed += 1;
+					}
+				}
+			}
+
 			setSentCount(json.data.recipientCount);
+			setPinResult(
+				pinEnabled && pinGroupIds.length > 0
+					? { pinnedCount, pinFailed }
+					: null
+			);
 			setConfirming(false);
 			setTitle("");
 			setBody("");
 			setClassIds([]);
 			setPriority("standard");
 			setKind("notice");
+			setPinEnabled(false);
+			setPinGroupIds([]);
+			setPinDays("3");
 		} catch {
 			setError("Could not reach the server. Nothing was sent.");
 			setConfirming(false);
@@ -217,10 +302,20 @@ export default function BroadcastComposer({ role }) {
 				<p className="mt-2 text-sm text-muted">
 					It is already visible in their bell.
 				</p>
+				{pinResult ? (
+					<p className={`mt-2 text-sm ${pinResult.pinFailed > 0 ? "text-warn" : "text-muted"}`}>
+						{pinResult.pinFailed === 0
+							? `Also pinned in ${pinResult.pinnedCount} group(s).`
+							: `Pinned in ${pinResult.pinnedCount} group(s); ${pinResult.pinFailed} pin(s) failed.`}
+					</p>
+				) : null}
 				<button
 					type="button"
 					className="cta mt-6"
-					onClick={() => setSentCount(null)}
+					onClick={() => {
+						setSentCount(null);
+						setPinResult(null);
+					}}
 				>
 					Send another
 				</button>
@@ -410,6 +505,79 @@ export default function BroadcastComposer({ role }) {
 						)}
 					</>
 				)}
+			</div>
+
+			{/* ---------- PIN TO GROUPS (optional, feature 05) ---------- */}
+			<div className="card p-6">
+				<div className="flex items-center justify-between gap-3">
+					<div>
+						<p className="label-micro">PIN TO GROUPS</p>
+						<p className="mt-1 text-[12px] text-muted">
+							Also pin this message inside chosen groups for a fixed number of
+							days. You or an admin can remove the pin early.
+						</p>
+					</div>
+					<button
+						type="button"
+						onClick={togglePinning}
+						className={`pill min-h-11 shrink-0 px-4 py-2 ${
+							pinEnabled ? "bg-cta text-cta-text" : "bg-raised text-muted"
+						}`}
+					>
+						{pinEnabled ? "On" : "Off"}
+					</button>
+				</div>
+
+				{pinEnabled ? (
+					<div className="mt-4">
+						<label className="block" htmlFor="pin-days">
+							<span className="text-sm text-muted">Keep pinned for (days, 1-30)</span>
+							<input
+								id="pin-days"
+								type="number"
+								inputMode="numeric"
+								min={1}
+								max={30}
+								className="field mt-1.5 w-28"
+								value={pinDays}
+								onChange={(event) => setPinDays(event.target.value)}
+							/>
+						</label>
+
+						<p className="label-micro mt-4">GROUPS TO PIN IN</p>
+						{pinGroups.length === 0 ? (
+							<p className="mt-2 text-sm text-muted">
+								No groups you can pin in. You can pin only in groups you belong
+								to with posting rights.
+							</p>
+						) : (
+							<div className="mt-2 max-h-44 space-y-1 overflow-y-auto rounded-lg border border-line p-2">
+								{pinGroups.map((group) => (
+									<label
+										key={group.id}
+										className="flex min-h-11 items-center gap-3 rounded px-2 text-sm hover:bg-raised"
+									>
+										<input
+											type="checkbox"
+											className="h-4 w-4"
+											checked={pinGroupIds.includes(group.id)}
+											onChange={() => togglePinGroup(group.id)}
+										/>
+										<span>{group.name}</span>
+										<span className="text-xs text-muted">
+											{group.type === "class" ? "class group" : "staff group"}
+										</span>
+									</label>
+								))}
+							</div>
+						)}
+						{pinEnabled && pinGroupIds.length === 0 && pinGroups.length > 0 ? (
+							<p className="mt-2 text-[12px] text-warn">
+								Pick at least one group, or switch pinning off.
+							</p>
+						) : null}
+					</div>
+				) : null}
 			</div>
 
 			{/* ---------- PREVIEW ---------- */}

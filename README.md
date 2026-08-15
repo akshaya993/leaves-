@@ -49,6 +49,8 @@ Per-feature docs, in `context/features/<NN-name>/`:
 | features/03-complaints/03-2-feedback-future-spec.md | the feedback spec for a future session |
 | features/04-fees/04-0-decisions.md | fees decisions (money invariants, receipts) |
 | features/04-fees/04-1-files-explained.md | every fees file, what it does |
+| features/05-groups/05-0-decisions.md | groups/chat decisions (parent posting rule, push-only notices, file privacy) |
+| features/05-groups/05-1-deep-dive.md | every groups file, journeys, and how to verify |
 | features/06-leaves/06-0-decisions.md | leaves decisions - READ BEFORE TOUCHING LEAVES |
 | features/06-leaves/06-1-file-guide.md | every leaves file, what it does and imports |
 | features/06-leaves/06-2-deep-dive.md | the long reference: per-file internals, journeys, test guide |
