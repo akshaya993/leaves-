@@ -106,6 +106,14 @@ export default async function AdminHomePage() {
         <span className="label-micro text-muted">OPEN -&gt;</span>
       </Link>
 
+      <Link href="/bus/admin" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">BUS</span>
+          <span className="mt-1 block text-sm">Fleet manager, live status, student assignments</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
       <div className="mt-8">
         <LogoutButton />
       </div>

@@ -25,7 +25,9 @@ const ROLE_HOME = {
   admin: "/admin",
   teacher: "/teacher",
   parent: "/parent",
-  bus: "/bus",
+  // Feature 02: the driver's console IS the bus account's home (the feature-13
+  // debt item "bus login has no dedicated redirect target" is resolved here).
+  bus: "/bus/driver",
 };
 
 export default async function HomePage() {

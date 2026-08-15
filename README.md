@@ -44,6 +44,8 @@ Per-feature docs, in `context/features/<NN-name>/`:
 | features/09-notifications/09-3-icon-checklist.md | PWA icon work (deferred until the final logo) |
 | features/01-attendance/01-0-decisions.md | attendance decisions (exception-only marking) |
 | features/01-attendance/01-1-files-explained.md | every attendance file, what it does |
+| features/02-bus/02-0-decisions.md | bus decisions (driver accounts, alarms, the worker) |
+| features/02-bus/02-1-deep-dive.md | every bus file + the worker, and how to verify |
 | features/03-complaints/03-0-decisions.md | complaints decisions (+ why feedback is deferred) |
 | features/03-complaints/03-1-files-explained.md | every complaints file, what it does |
 | features/03-complaints/03-2-feedback-future-spec.md | the feedback spec for a future session |

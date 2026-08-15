@@ -46,6 +46,14 @@ export default async function BusHomePage() {
       </div>
 
       {/* Feature 06 - Leaves entry point (bus staff apply for leave too) */}
+      <Link href="/bus/driver" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">DRIVE</span>
+          <span className="mt-1 block text-sm">Start/stop sharing this bus&apos;s live location</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
       <Link href="/leaves/bus" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
         <span>
           <span className="label-micro text-muted">LEAVES</span>

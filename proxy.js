@@ -55,6 +55,13 @@ const ROLE_PREFIXES = [
   { prefix: "/admin", roles: ["admin"] },
   { prefix: "/teacher", roles: ["teacher"] },
   { prefix: "/parent", roles: ["parent"] },
+  // Feature 02 (bus): the specific sub-pages must be listed BEFORE the /bus
+  // catch-all - .find() returns the FIRST match, so /bus/admin must not be
+  // swallowed by the bus-role gate above... which means these rows sit here,
+  // ahead of it:
+  { prefix: "/bus/driver", roles: ["bus"] },
+  { prefix: "/bus/parent", roles: ["parent"] },
+  { prefix: "/bus/admin", roles: ["admin"] },
   { prefix: "/bus", roles: ["bus"] },
   { prefix: "/attendance/admin", roles: ["admin"] },
   { prefix: "/attendance/teacher", roles: ["teacher"] },

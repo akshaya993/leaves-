@@ -98,6 +98,14 @@ export default async function ParentHomePage() {
         <span className="label-micro text-muted">OPEN -&gt;</span>
       </Link>
 
+      <Link href="/bus/parent" className="card mt-4 flex items-center justify-between p-6 transition-colors duration-150 hover:bg-raised">
+        <span>
+          <span className="label-micro text-muted">BUS</span>
+          <span className="mt-1 block text-sm">Live bus tracking and arrival alarm</span>
+        </span>
+        <span className="label-micro text-muted">OPEN -&gt;</span>
+      </Link>
+
       <div className="mt-8">
         <LogoutButton />
       </div>
