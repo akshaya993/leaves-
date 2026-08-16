@@ -89,3 +89,8 @@ Done and tested: 13 auth · 09 notifications+PWA · 01 attendance
 - `jose` only, never `jsonwebtoken` (it cannot run on the Edge runtime).
 - `lib/audit.js` already exists. Import it. Never recreate it.
 - No code file may contain a documentation path. Describe the doc instead.
+- `dev-server.log` is a disposable artifact created when an agent runs the dev
+  server with its console redirected to a file. It is NOT part of the app,
+  it is gitignored, and it is safe to delete whenever the dev server is
+  stopped. Production logging comes from the process manager (pm2 keeps its
+  own logs under ~/.pm2/logs) - never from this file.
